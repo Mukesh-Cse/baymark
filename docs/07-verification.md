@@ -14,7 +14,7 @@ Executed in the supplied Linux x86-64 workspace with local Docker, Node 24, Pyth
 | Logging and controls | Inspected status logs and request IDs. Exercised 401, 403, 413, 415, 422 and 429 responses. | Passed selected checks. No external penetration test. |
 | Dependencies | npm audit found no vulnerabilities and pip-audit found no known runtime issues at check time. LightGBM 4.7.0 remains a training-only advisory. See the [security notes](05-operations.md). | Review offline training environment before reuse |
 | Container scanning | Trivy 0.77.0 scanned local Linux images for fixable HIGH and CRITICAL vulnerabilities. The final images returned zero in scope after rebuilding Alpine packages, removing the standalone Go privilege helper and using su-exec. [Image IDs and scan counts](../artifacts/scans.json) | Passed this filter. Scanner warned it lacked Alpine 3.25 lifecycle status. No assertion about unfixed or lower-severity findings. |
-| Delivery | Checked Compose including the AWS logging override, Python style and lint, client formatting, TypeScript build and region-specific CloudFormation lint. | Local checks passed. No real GitHub Actions run, AWS provisioning, identity setup or customer deployment. |
+| Delivery | Checked Compose including the AWS logging override, Python style and lint, client formatting, TypeScript build and region-specific CloudFormation lint. | Local checks passed. See [GitHub Actions](https://github.com/Mukesh-Cse/baymark/actions/workflows/release.yml) for CI results by commit. AWS provisioning, identity setup and customer deployment remain pending. |
 
 ### Release decision
 
