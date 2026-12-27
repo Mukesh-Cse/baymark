@@ -1,4 +1,4 @@
-FROM postgres:17-alpine
+FROM postgres:19-alpine
 # Use Alpine's privilege-drop utility in place of the bundled standalone Go binary.
 RUN --mount=type=secret,id=trust,mode=0444 \
     set -eu; \
