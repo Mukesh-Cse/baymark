@@ -45,19 +45,19 @@ jobs:
           set -a; source .env; set +a
           python3 ops/smoke.py
           cd web && npm test
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: baymark-api:local
           exit-code: '1'
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: baymark-web:local
           exit-code: '1'
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: baymark-db:local
           exit-code: '1'
