@@ -1,0 +1,130 @@
+name: Verify and deliver
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  AWS_REGION: eu-north-1
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate backend, dependencies and models
+        working-directory: api
+        run: |
+          uv sync --frozen
+          uv run ruff check baymark tests
+          uv run ruff format --check baymark tests
+          uv export --no-dev --frozen --no-emit-project -o requirements.txt > /dev/null
+          git diff --exit-code requirements.txt
+          uvx pip-audit --disable-pip --no-deps -r requirements.txt
+          uv run python -m baymark.train
+          uv run pytest -q
+      - name: Validate web client
+        working-directory: web
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run check
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Build and verify on PostgreSQL
+        run: |
+          ./ops/init.sh
+          docker compose up --build --wait --wait-timeout 180 -d
+          set -a; source .env; set +a
+          python3 ops/smoke.py
+          cd web && npm test
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: baymark-api:local
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: baymark-web:local
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: baymark-db:local
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-evaluation-${{ github.sha }}
+          path: api/models/*/manifest.json
+      - name: Save tested release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DELIVER == 'true'
+        run: docker save baymark-api:local baymark-web:local baymark-db:local | gzip > images.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DELIVER == 'true'
+        with:
+          name: images-${{ github.sha }}
+          path: images.tar.gz
+          retention-days: 3
+  stage:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DELIVER == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions: {contents: read, id-token: write}
+    concurrency: baymark-staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: images-${{ github.sha }}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE }}
+          aws-region: eu-north-1
+      - name: Publish immutable release and deploy staging
+        env:
+          REGISTRY: ${{ vars.REGISTRY }}
+          BUCKET: ${{ vars.BUCKET }}
+          INSTANCE: ${{ vars.INSTANCE }}
+          SECRET_ID: ${{ vars.SECRET_ID }}
+          LOG_GROUP: ${{ vars.LOG_GROUP }}
+        run: |
+          docker load < images.tar.gz
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+          for s in api web db;do
+            tag="$REGISTRY/baymark-$s:$GITHUB_SHA"
+            docker tag "baymark-$s:local" "$tag"
+            docker push "$tag"
+          done
+          bash ops/dispatch.sh
+  production:
+    needs: stage
+    environment: production
+    runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write}
+    concurrency: baymark-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE }}
+          aws-region: eu-north-1
+      - name: Deploy reviewed SHA
+        env:
+          REGISTRY: ${{ vars.REGISTRY }}
+          BUCKET: ${{ vars.BUCKET }}
+          INSTANCE: ${{ vars.INSTANCE }}
+          SECRET_ID: ${{ vars.SECRET_ID }}
+          LOG_GROUP: ${{ vars.LOG_GROUP }}
+        run: bash ops/dispatch.sh

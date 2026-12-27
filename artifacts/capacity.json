@@ -1,0 +1,44 @@
+{
+  "3": {
+    "hits": {
+      "file_order": 4,
+      "linear": 206,
+      "risk": 212,
+      "robust": 210
+    },
+    "robust_minus_risk_95pct_batch_bootstrap": [
+      -5.0,
+      0.0
+    ],
+    "positives": 375,
+    "reviews": 240
+  },
+  "6": {
+    "hits": {
+      "file_order": 13,
+      "linear": 312,
+      "risk": 319,
+      "robust": 317
+    },
+    "robust_minus_risk_95pct_batch_bootstrap": [
+      -8.0,
+      4.0
+    ],
+    "positives": 375,
+    "reviews": 480
+  },
+  "12": {
+    "hits": {
+      "file_order": 20,
+      "linear": 356,
+      "risk": 365,
+      "robust": 365
+    },
+    "robust_minus_risk_95pct_batch_bootstrap": [
+      -4.0,
+      4.0
+    ],
+    "positives": 375,
+    "reviews": 960
+  }
+}

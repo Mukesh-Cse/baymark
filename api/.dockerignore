@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!trainer.txt
+!baymark/
+baymark/__pycache__

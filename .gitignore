@@ -1,0 +1,15 @@
+.env*
+!.env.example
+*.db*
+*.dump
+*.log
+**/.venv/
+**/__pycache__/
+**/.ruff_cache/
+**/.pytest_cache/
+api/models/
+api/data/
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/

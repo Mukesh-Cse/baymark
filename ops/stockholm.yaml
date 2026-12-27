@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private Baymark single-node pilot in an existing VPC with VPN and managed egress
+Parameters:
+  Vpc: {Type: AWS::EC2::VPC::Id}
+  PrivateA: {Type: AWS::EC2::Subnet::Id}
+  PrivateB: {Type: AWS::EC2::Subnet::Id}
+  ClientCidr: {Type: String, Description: Trusted VPN or corporate client IPv4 prefix}
+  CertificateArn: {Type: String}
+  ImageId: {Type: AWS::EC2::Image::Id, Description: Approved x86_64 Linux image with SSM Docker Compose AWS CLI and Python}
+  InstanceProfile: {Type: String, Description: Existing least-privilege instance profile name}
+  BackupRole: {Type: String, Description: ARN of AWS Backup service role}
+  AlarmTopic: {Type: String, Description: ARN of existing regional SNS topic}
+Resources:
+  Edge:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow HTTPS only from approved clients
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: !Ref ClientCidr}
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 3100, ToPort: 3100, DestinationSecurityGroupId: !Ref NodeGroup}
+  NodeGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Private service with HTTPS egress via customer firewall
+      VpcId: !Ref Vpc
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+  NodeIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref NodeGroup
+      SourceSecurityGroupId: !Ref Edge
+      IpProtocol: tcp
+      FromPort: 3100
+      ToPort: 3100
+  Server:
+    Type: AWS::EC2::Instance
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      ImageId: !Ref ImageId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref InstanceProfile
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      Monitoring: true
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          AssociatePublicIpAddress: false
+          SubnetId: !Ref PrivateA
+          GroupSet: [!Ref NodeGroup]
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {Encrypted: true, VolumeType: gp3, VolumeSize: 64, DeleteOnTermination: false}
+      Tags:
+        - {Key: Name, Value: !Sub '${AWS::StackName}-pilot'}
+  Ingress:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Scheme: internal
+      SecurityGroups: [!Ref Edge]
+      Subnets: [!Ref PrivateA, !Ref PrivateB]
+      LoadBalancerAttributes:
+        - {Key: routing.http.drop_invalid_header_fields.enabled, Value: 'true'}
+  Group:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Port: 3100
+      Protocol: HTTP
+      HealthCheckPath: /api/health/ready
+      HealthCheckIntervalSeconds: 30
+      Targets: [{Id: !Ref Server}]
+      VpcId: !Ref Vpc
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      Certificates: [{CertificateArn: !Ref CertificateArn}]
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref Group}]
+      LoadBalancerArn: !Ref Ingress
+      Port: 443
+      Protocol: HTTPS
+      SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/baymark/${AWS::StackName}'
+      RetentionInDays: 30
+  Vault:
+    Type: AWS::Backup::BackupVault
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BackupVaultName: !Sub '${AWS::StackName}-vault'
+  Plan:
+    Type: AWS::Backup::BackupPlan
+    Properties:
+      BackupPlan:
+        BackupPlanName: !Sub '${AWS::StackName}-daily'
+        BackupPlanRule:
+          - RuleName: nightly
+            TargetBackupVault: !Ref Vault
+            ScheduleExpression: cron(0 1 * * ? *)
+            Lifecycle: {DeleteAfterDays: 14}
+  Protection:
+    Type: AWS::Backup::BackupSelection
+    Properties:
+      BackupPlanId: !Ref Plan
+      BackupSelection:
+        SelectionName: server
+        IamRoleArn: !Ref BackupRole
+        Resources: [!Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Server}']
+  Alarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Baymark target unreachable
+      Namespace: AWS/ApplicationELB
+      MetricName: HealthyHostCount
+      Dimensions:
+        - {Name: TargetGroup, Value: !GetAtt Group.TargetGroupFullName}
+        - {Name: LoadBalancer, Value: !GetAtt Ingress.LoadBalancerFullName}
+      ComparisonOperator: LessThanThreshold
+      Threshold: 1
+      Period: 60
+      EvaluationPeriods: 3
+      Statistic: Minimum
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlarmTopic]
+Outputs:
+  InstanceId: {Value: !Ref Server}
+  InternalDns: {Value: !GetAtt Ingress.DNSName}
+  LogGroup: {Value: !Ref Logs}

@@ -1,0 +1,89 @@
+{
+  "version": "aps-1.0",
+  "contract": "aps-v1",
+  "sha256": "a8913c63d3a2da1312564b531977223117abf22bcf23d643b1b021431807ff1e",
+  "dataset": "5504d0402f54faaf97ac0ca085a621645763f5cfea2eb29c592b057d43d4db89",
+  "params": {
+    "objective": "binary",
+    "num_leaves": 24,
+    "min_data_in_leaf": 35,
+    "learning_rate": 0.065,
+    "seed": 417,
+    "num_threads": 1,
+    "force_col_wise": true,
+    "deterministic": true,
+    "verbosity": -1
+  },
+  "rounds": 145,
+  "validation": {
+    "ap": 0.8958290756406428,
+    "auc": 0.996293220338983,
+    "brier": 0.00451999149028452,
+    "prevalence": 0.016666666666666666,
+    "fp": 306,
+    "fn": 7,
+    "precision": 0.3867735470941884,
+    "recall": 0.965,
+    "cost": 6560
+  },
+  "eligible": true,
+  "test": {
+    "ap": 0.9131813122444646,
+    "auc": 0.9954594133333333,
+    "brier": 0.005472000227888025,
+    "prevalence": 0.0234375,
+    "fp": 383,
+    "fn": 14,
+    "precision": 0.4852150537634409,
+    "recall": 0.9626666666666667,
+    "cost": 10830
+  },
+  "baselines": {
+    "prior": {
+      "ap": 0.0234375,
+      "auc": 0.5,
+      "brier": 0.022934027777777786,
+      "prevalence": 0.0234375,
+      "fp": 0,
+      "fn": 375,
+      "precision": null,
+      "recall": 0.0,
+      "cost": 187500
+    },
+    "linear": {
+      "ap": 0.8658823532624238,
+      "auc": 0.9907609599999999,
+      "brier": 0.007121995168540418,
+      "prevalence": 0.0234375,
+      "fp": 567,
+      "fn": 20,
+      "precision": 0.38503253796095444,
+      "recall": 0.9466666666666667,
+      "cost": 15670
+    }
+  },
+  "stress": {
+    "batches": 80,
+    "cases": 200,
+    "slots": 6,
+    "nominal_regret": 104.69546997506197,
+    "robust_regret": 72.73839292512906,
+    "swaps": 47,
+    "optimal": 80,
+    "nominal_hits": 319,
+    "robust_hits": 317,
+    "wins": 3,
+    "losses": 5,
+    "ties": 72,
+    "p95_solve_ms": 288.9706813500652,
+    "max_export_error": 0.0
+  },
+  "seconds_all_views": 4.519967038999994,
+  "software": {
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "numpy": "2.5.5"
+  },
+  "python": "3.12.14"
+}

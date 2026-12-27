@@ -1,0 +1,13 @@
+x-cloud: &cloud
+  driver: awslogs
+  options: !override
+    awslogs-region: eu-north-1
+    awslogs-group: ${LOG_GROUP:?}
+    tag: '{{.Name}}-{{.ID}}'
+services:
+  db:
+    logging: *cloud
+  api:
+    logging: *cloud
+  web:
+    logging: *cloud

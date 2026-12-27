@@ -1,0 +1,40 @@
+{
+  "scanner": "Trivy 0.77.0",
+  "scope": "local OCI images, vulnerability scanner, HIGH and CRITICAL with known fixes",
+  "images": {
+    "baymark-web": {
+      "id": "sha256:511fa755d1dd352b49983804a264e7a56df4f719ad6700b29e509489202ccead",
+      "created_at": "2026-12-27T00:13:58.074848496+01:00",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "targets": {
+        "baymark-web:local (alpine 3.25.1)": 0
+      }
+    },
+    "baymark-api": {
+      "id": "sha256:b47cebed7b74b9b4ae1d763199d1e7c10f32f2fd0752f4ad24c3774e9a12c54a",
+      "created_at": "2026-12-27T00:14:17.429642191+01:00",
+      "os": {
+        "Family": "debian",
+        "Name": "12.15"
+      },
+      "targets": {
+        "baymark-api:local (debian 12.15)": 0,
+        "Python": 0
+      }
+    },
+    "baymark-db": {
+      "id": "sha256:f1fdeabb4d91c343fbc222831bba297e3ddcfcfbc3bd64fca26deefee61651d6",
+      "created_at": "2026-12-27T00:15:26.655111567+01:00",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.25.1"
+      },
+      "targets": {
+        "baymark-db:local (alpine 3.25.1)": 0
+      }
+    }
+  }
+}

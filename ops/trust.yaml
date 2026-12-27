@@ -1,0 +1,13 @@
+services:
+  db:
+    build:
+      secrets: [trust]
+  api:
+    build:
+      secrets: [trust]
+  web:
+    build:
+      secrets: [trust]
+secrets:
+  trust:
+    file: ${TRUST_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}

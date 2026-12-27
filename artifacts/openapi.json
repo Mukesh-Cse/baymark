@@ -1,0 +1,981 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Baymark APS",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health/live": {
+      "get": {
+        "summary": "Live",
+        "operationId": "live_api_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_api_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "summary": "Login",
+        "operationId": "login_api_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identity"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "summary": "Me",
+        "operationId": "me_api_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identity"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/preview": {
+      "post": {
+        "summary": "Preview",
+        "operationId": "preview_api_preview_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identity"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "summary": "Logout",
+        "operationId": "logout_api_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/batches": {
+      "get": {
+        "summary": "Batches",
+        "operationId": "batches_api_batches_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Summary"
+                  },
+                  "type": "array",
+                  "title": "Response Batches Api Batches Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Upload",
+        "operationId": "upload_api_batches_post",
+        "requestBody": {
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample": {
+      "get": {
+        "summary": "Sample",
+        "operationId": "sample_api_sample_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/example": {
+      "post": {
+        "summary": "Example",
+        "operationId": "example_api_example_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/batches/{batch_id}/plan": {
+      "get": {
+        "summary": "Plan",
+        "operationId": "plan_api_batches__batch_id__plan_get",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "slots",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 8,
+              "title": "Slots"
+            }
+          },
+          {
+            "name": "policy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "risk",
+                "robust"
+              ],
+              "type": "string",
+              "default": "risk",
+              "title": "Policy"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models": {
+      "get": {
+        "summary": "Models",
+        "operationId": "models_api_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Registry"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/models/{version}/activate": {
+      "post": {
+        "summary": "Activate",
+        "operationId": "activate_api_models__version__activate_post",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit": {
+      "get": {
+        "summary": "Events",
+        "operationId": "events_api_audit_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Entry"
+                  },
+                  "type": "array",
+                  "title": "Response Events Api Audit Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/retention": {
+      "post": {
+        "summary": "Purge",
+        "operationId": "purge_api_retention_post",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 3650,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "summary": "Metrics",
+        "operationId": "metrics_api_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Bundle": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "contract": {
+            "type": "string",
+            "title": "Contract"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Results"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "test": {
+            "$ref": "#/components/schemas/Results"
+          },
+          "baselines": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Results"
+            },
+            "type": "object",
+            "title": "Baselines"
+          },
+          "stress": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Stress"
+          },
+          "seconds_all_views": {
+            "type": "number",
+            "title": "Seconds All Views"
+          },
+          "software": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Software"
+          },
+          "python": {
+            "type": "string",
+            "title": "Python"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "contract",
+          "sha256",
+          "dataset",
+          "params",
+          "rounds",
+          "validation",
+          "eligible",
+          "test",
+          "baselines",
+          "stress",
+          "seconds_all_views",
+          "software",
+          "python"
+        ],
+        "title": "Bundle"
+      },
+      "Credentials": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Role"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "password"
+        ],
+        "title": "Credentials"
+      },
+      "Entry": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "actor",
+          "action",
+          "detail"
+        ],
+        "title": "Entry"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Identity": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "operator"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "preview"
+        ],
+        "title": "Identity"
+      },
+      "Monitor": {
+        "properties": {
+          "missing": {
+            "type": "number",
+            "title": "Missing"
+          },
+          "max_shift": {
+            "type": "number",
+            "title": "Max Shift"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "watch": {
+            "type": "boolean",
+            "title": "Watch"
+          },
+          "observations": {
+            "type": "integer",
+            "title": "Observations"
+          },
+          "outcomes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Results"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mean_score": {
+            "type": "number",
+            "title": "Mean Score"
+          },
+          "loss_watch": {
+            "type": "boolean",
+            "title": "Loss Watch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "missing",
+          "max_shift",
+          "field",
+          "watch",
+          "observations",
+          "outcomes",
+          "mean_score",
+          "loss_watch"
+        ],
+        "title": "Monitor"
+      },
+      "Plan": {
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "scenarios": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "slots": {
+            "type": "integer",
+            "title": "Slots"
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "risk",
+              "robust"
+            ],
+            "title": "Policy"
+          },
+          "baseline": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Baseline"
+          },
+          "stress": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Stress"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "optimal",
+              "feasible",
+              "fallback"
+            ],
+            "title": "Status"
+          },
+          "swaps": {
+            "type": "integer",
+            "title": "Swaps"
+          },
+          "monitoring": {
+            "$ref": "#/components/schemas/Monitor"
+          },
+          "observed_cost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Cost"
+          },
+          "robust_cost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Robust Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch",
+          "scenarios",
+          "rows",
+          "slots",
+          "policy",
+          "baseline",
+          "stress",
+          "status",
+          "swaps",
+          "monitoring",
+          "observed_cost",
+          "robust_cost"
+        ],
+        "title": "Plan"
+      },
+      "Registry": {
+        "properties": {
+          "active": {
+            "type": "string",
+            "title": "Active"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/Bundle"
+            },
+            "type": "array",
+            "title": "Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "versions"
+        ],
+        "title": "Registry"
+      },
+      "Results": {
+        "properties": {
+          "ap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ap"
+          },
+          "auc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auc"
+          },
+          "brier": {
+            "type": "number",
+            "title": "Brier"
+          },
+          "prevalence": {
+            "type": "number",
+            "title": "Prevalence"
+          },
+          "fp": {
+            "type": "integer",
+            "title": "Fp"
+          },
+          "fn": {
+            "type": "integer",
+            "title": "Fn"
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision"
+          },
+          "recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ap",
+          "auc",
+          "brier",
+          "prevalence",
+          "fp",
+          "fn",
+          "precision",
+          "recall",
+          "cost"
+        ],
+        "title": "Results"
+      },
+      "Row": {
+        "properties": {
+          "case": {
+            "type": "string",
+            "title": "Case"
+          },
+          "scores": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Scores"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected"
+          },
+          "nominal": {
+            "type": "boolean",
+            "title": "Nominal"
+          },
+          "robust": {
+            "type": "boolean",
+            "title": "Robust"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case",
+          "scores",
+          "missing",
+          "selected",
+          "nominal",
+          "robust",
+          "label"
+        ],
+        "title": "Row"
+      },
+      "Summary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "source",
+          "digest",
+          "model",
+          "size"
+        ],
+        "title": "Summary"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
