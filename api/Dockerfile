@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm AS runtime
+FROM python:3.15-slim-bookworm AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONUNBUFFERED=1
 WORKDIR /service
 RUN --mount=type=secret,id=trust,mode=0444 sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources && apt-get -o Acquire::https::CaInfo=$(if test -f /run/secrets/trust; then echo /run/secrets/trust; else echo /etc/ssl/certs/ca-certificates.crt; fi) update && apt-get -o Acquire::https::CaInfo=$(if test -f /run/secrets/trust; then echo /run/secrets/trust; else echo /etc/ssl/certs/ca-certificates.crt; fi) install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
