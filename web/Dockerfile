@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 RUN --mount=type=bind,target=/src \
     --mount=type=secret,id=trust,mode=0444 \
     --mount=type=tmpfs,target=/tmp \
